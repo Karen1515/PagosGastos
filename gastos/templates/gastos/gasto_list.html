@@ -1,0 +1,104 @@
+{% extends 'gastos/base.html' %}
+
+{% block title %}Lista de Gastos{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-receipt"></i> Gastos</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'gasto_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Nuevo Gasto
+            </a>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    {{ form.estado.label_tag }}
+                    {{ form.estado }}
+                </div>
+                <div class="col-md-3">
+                    {{ form.categoria.label_tag }}
+                    {{ form.categoria }}
+                </div>
+                <div class="col-md-2">
+                    {{ form.fecha_desde.label_tag }}
+                    {{ form.fecha_desde }}
+                </div>
+                <div class="col-md-2">
+                    {{ form.fecha_hasta.label_tag }}
+                    {{ form.fecha_hasta }}
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Filtrar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabla de Gastos -->
+    <div class="card">
+        <div class="card-body">
+            {% if gastos %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Folio</th>
+                            <th>Concepto</th>
+                            <th>Monto</th>
+                            <th>Categoría</th>
+                            <th>Estado</th>
+                            <th>Creado Por</th>
+                            <th>Fecha</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for gasto in gastos %}
+                        <tr>
+                            <td><strong>{{ gasto.folio }}</strong></td>
+                            <td>{{ gasto.concepto }}</td>
+                            <td>${{ gasto.monto|floatformat:2 }}</td>
+                            <td><span class="badge bg-secondary">{{ gasto.categoria.nombre }}</span></td>
+                            <td>
+                                {% if gasto.estado == 'CREADO' %}
+                                    <span class="badge bg-info">Creado</span>
+                                {% elif gasto.estado == 'APROBADO' %}
+                                    <span class="badge bg-primary">Aprobado</span>
+                                {% elif gasto.estado == 'PAGO_GENERADO' %}
+                                    <span class="badge bg-warning">Pago Generado</span>
+                                {% elif gasto.estado == 'PAGADO' %}
+                                    <span class="badge bg-success">Pagado</span>
+                                {% elif gasto.estado == 'CANCELADO' %}
+                                    <span class="badge bg-danger">Cancelado</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ gasto.creado_por.username }}</td>
+                            <td>{{ gasto.fecha_creacion|date:"d/m/Y" }}</td>
+                            <td>
+                                <a href="{% url 'gasto_detail' gasto.pk %}" class="btn btn-sm btn-outline-primary" title="Ver detalle">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-muted mt-2">Total: {{ gastos.count }} gasto(s)</p>
+            {% else %}
+            <p class="text-muted">No hay gastos registrados</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

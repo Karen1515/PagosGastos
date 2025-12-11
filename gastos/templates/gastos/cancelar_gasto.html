@@ -1,0 +1,47 @@
+{% extends 'gastos/base.html' %}
+
+{% block title %}Cancelar Gasto - {{ gasto.folio }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h3><i class="bi bi-x-circle"></i> Cancelar Gasto</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <strong>Advertencia:</strong> Estás a punto de cancelar el siguiente gasto:<br><br>
+                        <strong>Folio:</strong> {{ gasto.folio }}<br>
+                        <strong>Concepto:</strong> {{ gasto.concepto }}<br>
+                        <strong>Monto:</strong> ${{ gasto.monto|floatformat:2 }}
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            {{ form.motivo.label_tag }}
+                            {{ form.motivo }}
+                            <small class="form-text text-muted">{{ form.motivo.help_text }}</small>
+                            {% if form.motivo.errors %}
+                            <div class="text-danger">{{ form.motivo.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'gasto_detail' gasto.pk %}" class="btn btn-secondary">
+                                Volver
+                            </a>
+                            <button type="submit" class="btn btn-danger" onclick="return confirm('¿Estás seguro de cancelar este gasto?')">
+                                <i class="bi bi-x-circle"></i> Confirmar Cancelación
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

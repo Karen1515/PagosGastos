@@ -1,0 +1,107 @@
+/* Estilos personalizados para el sistema de gastos y pagos */
+
+:root {
+    --primary-color: #0d6efd;
+    --success-color: #198754;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --info-color: #0dcaf0;
+}
+
+body {
+    background-color: #f8f9fa;
+}
+
+/* Cards de estadísticas */
+.stat-card {
+    border-left: 4px solid var(--primary-color);
+    transition: transform 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.stat-card.creado {
+    border-left-color: var(--info-color);
+}
+
+.stat-card.aprobado {
+    border-left-color: var(--primary-color);
+}
+
+.stat-card.pago-generado {
+    border-left-color: var(--warning-color);
+}
+
+.stat-card.pagado {
+    border-left-color: var(--success-color);
+}
+
+.stat-card.cancelado {
+    border-left-color: var(--danger-color);
+}
+
+/* Badges de estado */
+.badge-estado {
+    padding: 0.5em 1em;
+    font-size: 0.9rem;
+}
+
+/* Tablas */
+.table-hover tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.05);
+}
+
+/* Botones de acción */
+.btn-action {
+    margin: 0 2px;
+}
+
+/* Charts */
+.chart-container {
+    position: relative;
+    height: 300px;
+    margin-bottom: 2rem;
+}
+
+/* Historial */
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 20px;
+    border-left: 2px solid #dee2e6;
+}
+
+.timeline-item:last-child {
+    border-left: none;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -6px;
+    top: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .chart-container {
+        height: 250px;
+    }
+}
+
+/* Print styles */
+@media print {
+    .navbar, .btn, footer {
+        display: none !important;
+    }
+}

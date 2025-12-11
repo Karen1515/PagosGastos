@@ -1,0 +1,134 @@
+{% extends 'gastos/base.html' %}
+
+{% block title %}Detalle de Pago - {{ pago.folio }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-credit-card"></i> {{ pago.folio }}</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'pago_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Información del Pago</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Folio:</strong><br>
+                            {{ pago.folio }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Estado:</strong><br>
+                            {% if pago.pagado %}
+                                <span class="badge bg-success badge-estado">Pagado</span>
+                            {% else %}
+                                <span class="badge bg-warning badge-estado">Pendiente</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Monto:</strong><br>
+                            <h4 class="text-success">${{ pago.monto|floatformat:2 }}</h4>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Cuenta Bancaria:</strong><br>
+                            {{ pago.cuenta_bancaria.nombre }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Fecha de Generación:</strong><br>
+                            {{ pago.fecha_generacion|date:"d/m/Y H:i" }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Fecha de Pago:</strong><br>
+                            {% if pago.fecha_pago %}
+                                {{ pago.fecha_pago|date:"d/m/Y H:i" }}
+                            {% else %}
+                                <span class="text-muted">Aún no pagado</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if pago.referencia %}
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <strong>Referencia:</strong><br>
+                            {{ pago.referencia }}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if pago.notas %}
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <strong>Notas:</strong><br>
+                            <p>{{ pago.notas }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if pago.pagado_por %}
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <strong>Pagado por:</strong><br>
+                            {{ pago.pagado_por.username }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Gasto Asociado</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Folio:</strong> {{ pago.gasto.folio }}</p>
+                    <p><strong>Concepto:</strong> {{ pago.gasto.concepto }}</p>
+                    <p><strong>Descripción:</strong> {{ pago.gasto.descripcion }}</p>
+                    <a href="{% url 'gasto_detail' pago.gasto.pk %}" class="btn btn-sm btn-primary">
+                        Ver Detalle del Gasto
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Acciones</h5>
+                </div>
+                <div class="card-body">
+                    {% if not pago.pagado %}
+                    {% if user.groups.all.0.name == 'Administrador' or user.is_superuser %}
+                    <a href="{% url 'pago_marcar_pagado' pago.pk %}" class="btn btn-success w-100">
+                        <i class="bi bi-check-circle"></i> Marcar como Pagado
+                    </a>
+                    {% else %}
+                    <p class="text-muted">Solo los administradores pueden marcar pagos como pagados</p>
+                    {% endif %}
+                    {% else %}
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle"></i> Este pago ya fue procesado
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

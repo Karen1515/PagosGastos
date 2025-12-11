@@ -1,0 +1,46 @@
+{% extends 'gastos/base.html' %}
+
+{% block title %}Generar Pago - {{ gasto.folio }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h3><i class="bi bi-cash-stack"></i> Generar Pago</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <strong>Gasto:</strong> {{ gasto.folio }}<br>
+                        <strong>Concepto:</strong> {{ gasto.concepto }}<br>
+                        <strong>Monto:</strong> ${{ gasto.monto|floatformat:2 }}
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            {{ form.cuenta_bancaria.label_tag }}
+                            {{ form.cuenta_bancaria }}
+                            <small class="form-text text-muted">{{ form.cuenta_bancaria.help_text }}</small>
+                            {% if form.cuenta_bancaria.errors %}
+                            <div class="text-danger">{{ form.cuenta_bancaria.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'gasto_detail' gasto.pk %}" class="btn btn-secondary">
+                                Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bi bi-cash-stack"></i> Generar Pago
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

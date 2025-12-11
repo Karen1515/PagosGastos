@@ -1,0 +1,66 @@
+{% extends 'gastos/base.html' %}
+
+{% block title %}Cuentas Bancarias{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-bank"></i> Cuentas Bancarias</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'cuenta_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Nueva Cuenta
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if cuentas %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Banco</th>
+                            <th>Nombre</th>
+                            <th>Número de Cuenta</th>
+                            <th>Balance</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cuenta in cuentas %}
+                        <tr>
+                            <td>{{ cuenta.banco }}</td>
+                            <td>{{ cuenta.nombre }}</td>
+                            <td>{{ cuenta.numero_cuenta }}</td>
+                            <td><strong>${{ cuenta.balance|floatformat:2 }}</strong></td>
+                            <td>
+                                {% if cuenta.activo %}
+                                    <span class="badge bg-success">Activa</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inactiva</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'cuenta_detail' cuenta.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> Ver
+                                </a>
+                                <a href="{% url 'cuenta_edit' cuenta.pk %}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-pencil"></i> Editar
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No hay cuentas bancarias registradas</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

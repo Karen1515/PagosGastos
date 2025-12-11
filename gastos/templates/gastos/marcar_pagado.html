@@ -1,0 +1,56 @@
+{% extends 'gastos/base.html' %}
+
+{% block title %}Marcar Pago como Pagado - {{ pago.folio }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h3><i class="bi bi-check-circle"></i> Marcar Pago como Pagado</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <strong>Folio:</strong> {{ pago.folio }}<br>
+                        <strong>Monto:</strong> ${{ pago.monto|floatformat:2 }}<br>
+                        <strong>Cuenta:</strong> {{ pago.cuenta_bancaria.nombre }}<br>
+                        <strong>Balance Actual:</strong> ${{ pago.cuenta_bancaria.balance|floatformat:2 }}<br>
+                        <strong>Balance Después del Pago:</strong> ${{ pago.cuenta_bancaria.balance|add:"-"|add:pago.monto|floatformat:2 }}
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            {{ form.referencia.label_tag }}
+                            {{ form.referencia }}
+                            <small class="form-text text-muted">{{ form.referencia.help_text }}</small>
+                            {% if form.referencia.errors %}
+                            <div class="text-danger">{{ form.referencia.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.notas.label_tag }}
+                            {{ form.notas }}
+                            {% if form.notas.errors %}
+                            <div class="text-danger">{{ form.notas.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'pago_detail' pago.pk %}" class="btn btn-secondary">
+                                Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-success" onclick="return confirm('¿Confirmar que este pago fue realizado? Se actualizará el balance de la cuenta.')">
+                                <i class="bi bi-check-circle"></i> Marcar como Pagado
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

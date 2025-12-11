@@ -1,0 +1,209 @@
+{% extends 'gastos/base.html' %}
+
+{% block title %}Detalle de Gasto - {{ gasto.folio }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-receipt"></i> {{ gasto.folio }}</h2>
+            <p class="text-muted">{{ gasto.concepto }}</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'gasto_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <!-- Información del Gasto -->
+        <div class="col-md-8">
+            <div class="card mb-3">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Información del Gasto</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Folio:</strong><br>
+                            {{ gasto.folio }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Estado:</strong><br>
+                            {% if gasto.estado == 'CREADO' %}
+                                <span class="badge bg-info badge-estado">Creado</span>
+                            {% elif gasto.estado == 'APROBADO' %}
+                                <span class="badge bg-primary badge-estado">Aprobado</span>
+                            {% elif gasto.estado == 'PAGO_GENERADO' %}
+                                <span class="badge bg-warning badge-estado">Pago Generado</span>
+                            {% elif gasto.estado == 'PAGADO' %}
+                                <span class="badge bg-success badge-estado">Pagado</span>
+                            {% elif gasto.estado == 'CANCELADO' %}
+                                <span class="badge bg-danger badge-estado">Cancelado</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Concepto:</strong><br>
+                            {{ gasto.concepto }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Monto:</strong><br>
+                            <h4 class="text-success">${{ gasto.monto|floatformat:2 }}</h4>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <strong>Descripción:</strong><br>
+                            <p>{{ gasto.descripcion }}</p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Categoría:</strong><br>
+                            <span class="badge bg-secondary">{{ gasto.categoria.nombre }}</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Creado por:</strong><br>
+                            {{ gasto.creado_por.username }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Fecha de Creación:</strong><br>
+                            {{ gasto.fecha_creacion|date:"d/m/Y H:i" }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Última Modificación:</strong><br>
+                            {{ gasto.fecha_modificacion|date:"d/m/Y H:i" }}
+                        </div>
+                    </div>
+
+                    {% if gasto.aprobado_por %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Aprobado por:</strong><br>
+                            {{ gasto.aprobado_por.username }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Fecha de Aprobación:</strong><br>
+                            {{ gasto.fecha_aprobacion|date:"d/m/Y H:i" }}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if gasto.estado == 'CANCELADO' %}
+                    <div class="alert alert-danger">
+                        <strong>Motivo de Cancelación:</strong><br>
+                        {{ gasto.motivo_cancelacion }}
+                        <br><br>
+                        <small>Cancelado por {{ gasto.cancelado_por.username }} el {{ gasto.fecha_cancelacion|date:"d/m/Y H:i" }}</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Pago Asociado -->
+            {% if gasto.estado == 'PAGO_GENERADO' or gasto.estado == 'PAGADO' %}
+            <div class="card mb-3">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">Pago Asociado</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Folio:</strong> {{ gasto.pago.folio }}</p>
+                    <p><strong>Cuenta:</strong> {{ gasto.pago.cuenta_bancaria.nombre }}</p>
+                    <p><strong>Estado:</strong>
+                        {% if gasto.pago.pagado %}
+                            <span class="badge bg-success">Pagado</span>
+                        {% else %}
+                            <span class="badge bg-warning">Pendiente</span>
+                        {% endif %}
+                    </p>
+                    <a href="{% url 'pago_detail' gasto.pago.pk %}" class="btn btn-sm btn-primary">
+                        Ver Detalle del Pago
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Historial de Cambios -->
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Historial de Cambios</h5>
+                </div>
+                <div class="card-body">
+                    {% if gasto.historial.all %}
+                    <div class="timeline">
+                        {% for cambio in gasto.historial.all %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <div class="ps-3">
+                                <strong>{{ cambio.accion }}</strong> por {{ cambio.usuario.username }}
+                                <br>
+                                <small class="text-muted">{{ cambio.fecha|date:"d/m/Y H:i" }}</small>
+                                {% if cambio.detalles %}
+                                <br>
+                                <small>{{ cambio.detalles }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No hay historial disponible</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Acciones -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Acciones</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if gasto.estado == 'CREADO' and gasto.creado_por == user %}
+                        <a href="{% url 'gasto_edit' gasto.pk %}" class="btn btn-outline-primary">
+                            <i class="bi bi-pencil"></i> Editar
+                        </a>
+                        {% endif %}
+
+                        {% if gasto.estado == 'CREADO' %}
+                        {% if user.groups.all.0.name == 'Supervisor' or user.groups.all.0.name == 'Administrador' or user.is_superuser %}
+                        <form method="post" action="{% url 'gasto_aprobar' gasto.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success w-100" onclick="return confirm('¿Aprobar este gasto?')">
+                                <i class="bi bi-check-circle"></i> Aprobar
+                            </button>
+                        </form>
+                        {% endif %}
+                        {% endif %}
+
+                        {% if gasto.estado == 'APROBADO' %}
+                        {% if user.groups.all.0.name == 'Supervisor' or user.groups.all.0.name == 'Administrador' or user.is_superuser %}
+                        <a href="{% url 'gasto_generar_pago' gasto.pk %}" class="btn btn-warning">
+                            <i class="bi bi-cash-stack"></i> Generar Pago
+                        </a>
+                        {% endif %}
+                        {% endif %}
+
+                        {% if gasto.estado != 'PAGADO' %}
+                        <a href="{% url 'gasto_cancelar' gasto.pk %}" class="btn btn-outline-danger">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

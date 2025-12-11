@@ -1,0 +1,61 @@
+{% extends 'gastos/base.html' %}
+
+{% block title %}Lista de Pagos{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="bi bi-credit-card"></i> Pagos</h2>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if pagos %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Folio</th>
+                            <th>Gasto</th>
+                            <th>Cuenta Bancaria</th>
+                            <th>Monto</th>
+                            <th>Estado</th>
+                            <th>Fecha Generación</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pago in pagos %}
+                        <tr>
+                            <td><strong>{{ pago.folio }}</strong></td>
+                            <td>{{ pago.gasto.folio }} - {{ pago.gasto.concepto|truncatewords:5 }}</td>
+                            <td>{{ pago.cuenta_bancaria.nombre }}</td>
+                            <td>${{ pago.monto|floatformat:2 }}</td>
+                            <td>
+                                {% if pago.pagado %}
+                                    <span class="badge bg-success">Pagado</span>
+                                {% else %}
+                                    <span class="badge bg-warning">Pendiente</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ pago.fecha_generacion|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                <a href="{% url 'pago_detail' pago.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> Ver
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-muted mt-2">Total: {{ pagos.count }} pago(s)</p>
+            {% else %}
+            <p class="text-muted">No hay pagos registrados</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

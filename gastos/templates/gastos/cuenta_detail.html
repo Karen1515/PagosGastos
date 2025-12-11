@@ -1,0 +1,90 @@
+{% extends 'gastos/base.html' %}
+
+{% block title %}{{ cuenta.nombre }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-bank"></i> {{ cuenta.nombre }}</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'cuenta_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+            <a href="{% url 'cuenta_edit' cuenta.pk %}" class="btn btn-primary">
+                <i class="bi bi-pencil"></i> Editar
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Información</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Banco:</strong><br>{{ cuenta.banco }}</p>
+                    <p><strong>Número de Cuenta:</strong><br>{{ cuenta.numero_cuenta }}</p>
+                    <p><strong>Balance Actual:</strong><br>
+                        <h3 class="text-success">${{ cuenta.balance|floatformat:2 }}</h3>
+                    </p>
+                    <p><strong>Estado:</strong><br>
+                        {% if cuenta.activo %}
+                            <span class="badge bg-success">Activa</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Inactiva</span>
+                        {% endif %}
+                    </p>
+                    <p><strong>Fecha de Creación:</strong><br>{{ cuenta.fecha_creacion|date:"d/m/Y" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Pagos Realizados</h5>
+                </div>
+                <div class="card-body">
+                    {% if pagos %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Folio</th>
+                                    <th>Gasto</th>
+                                    <th>Monto</th>
+                                    <th>Estado</th>
+                                    <th>Fecha</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for pago in pagos %}
+                                <tr>
+                                    <td>{{ pago.folio }}</td>
+                                    <td>{{ pago.gasto.concepto|truncatewords:5 }}</td>
+                                    <td>${{ pago.monto|floatformat:2 }}</td>
+                                    <td>
+                                        {% if pago.pagado %}
+                                            <span class="badge bg-success">Pagado</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">Pendiente</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ pago.fecha_generacion|date:"d/m/Y" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No hay pagos asociados a esta cuenta</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'gastos/base.html' %}
+
+{% block title %}{{ accion }} Cuenta Bancaria{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="bi bi-bank"></i> {{ accion }} Cuenta Bancaria</h3>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            {{ form.banco.label_tag }}
+                            {{ form.banco }}
+                            {% if form.banco.errors %}
+                            <div class="text-danger">{{ form.banco.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.nombre.label_tag }}
+                            {{ form.nombre }}
+                            {% if form.nombre.errors %}
+                            <div class="text-danger">{{ form.nombre.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.numero_cuenta.label_tag }}
+                            {{ form.numero_cuenta }}
+                            {% if form.numero_cuenta.errors %}
+                            <div class="text-danger">{{ form.numero_cuenta.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.balance.label_tag }}
+                            {{ form.balance }}
+                            {% if form.balance.errors %}
+                            <div class="text-danger">{{ form.balance.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            {{ form.activo }}
+                            {{ form.activo.label_tag }}
+                            {% if form.activo.errors %}
+                            <div class="text-danger">{{ form.activo.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% if cuenta %}{% url 'cuenta_detail' cuenta.pk %}{% else %}{% url 'cuenta_list' %}{% endif %}" class="btn btn-secondary">
+                                Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> Guardar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

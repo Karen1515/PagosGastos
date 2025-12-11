@@ -1,0 +1,311 @@
+{% extends 'gastos/base.html' %}
+
+{% block title %}Dashboard - Sistema de Gastos{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="bi bi-speedometer2"></i> Dashboard</h2>
+            <p class="text-muted">Resumen general del sistema de gastos y pagos</p>
+        </div>
+    </div>
+
+    <!-- Cards de Estadísticas -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-2">
+            <div class="card stat-card creado">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Creados</h6>
+                            <h3 class="mb-0">{{ gastos_por_estado.creado }}</h3>
+                        </div>
+                        <div class="text-info">
+                            <i class="bi bi-file-earmark-plus fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="card stat-card aprobado">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Aprobados</h6>
+                            <h3 class="mb-0">{{ gastos_por_estado.aprobado }}</h3>
+                        </div>
+                        <div class="text-primary">
+                            <i class="bi bi-check-circle fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card pago-generado">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Pago Generado</h6>
+                            <h3 class="mb-0">{{ gastos_por_estado.pago_generado }}</h3>
+                        </div>
+                        <div class="text-warning">
+                            <i class="bi bi-cash-stack fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="card stat-card pagado">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Pagados</h6>
+                            <h3 class="mb-0">{{ gastos_por_estado.pagado }}</h3>
+                        </div>
+                        <div class="text-success">
+                            <i class="bi bi-check2-all fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card cancelado">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Cancelados</h6>
+                            <h3 class="mb-0">{{ gastos_por_estado.cancelado }}</h3>
+                        </div>
+                        <div class="text-danger">
+                            <i class="bi bi-x-circle fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Balance y Alertas -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-bank"></i> Balance Total de Cuentas</h5>
+                    <h2 class="text-success">${{ balance_total|floatformat:2 }}</h2>
+                    <p class="text-muted mb-3">En {{ cuentas.count }} cuenta(s) activa(s)</p>
+
+                    {% if cuentas %}
+                    <div class="chart-container" style="height: 250px;">
+                        <canvas id="balanceCuentasChart"></canvas>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-pie-chart"></i> Gastos por Categoría</h5>
+                    {% if gastos_por_categoria %}
+                    <div class="chart-container">
+                        <canvas id="gastosCategoriaChart"></canvas>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No hay datos disponibles</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráficos -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-graph-up"></i> Gastos por Mes (Últimos 6 meses)</h5>
+                    {% if gastos_por_mes %}
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="gastosMesChart"></canvas>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No hay datos disponibles</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tablas -->
+    <div class="row g-3">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Gastos Recientes</h5>
+                    <a href="{% url 'gasto_list' %}" class="btn btn-sm btn-primary">Ver Todos</a>
+                </div>
+                <div class="card-body">
+                    {% if gastos_recientes %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Folio</th>
+                                    <th>Concepto</th>
+                                    <th>Monto</th>
+                                    <th>Categoría</th>
+                                    <th>Estado</th>
+                                    <th>Fecha</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for gasto in gastos_recientes %}
+                                <tr>
+                                    <td><strong>{{ gasto.folio }}</strong></td>
+                                    <td>{{ gasto.concepto }}</td>
+                                    <td>${{ gasto.monto|floatformat:2 }}</td>
+                                    <td><span class="badge bg-secondary">{{ gasto.categoria.nombre }}</span></td>
+                                    <td>
+                                        {% if gasto.estado == 'CREADO' %}
+                                            <span class="badge bg-info">Creado</span>
+                                        {% elif gasto.estado == 'APROBADO' %}
+                                            <span class="badge bg-primary">Aprobado</span>
+                                        {% elif gasto.estado == 'PAGO_GENERADO' %}
+                                            <span class="badge bg-warning">Pago Generado</span>
+                                        {% elif gasto.estado == 'PAGADO' %}
+                                            <span class="badge bg-success">Pagado</span>
+                                        {% elif gasto.estado == 'CANCELADO' %}
+                                            <span class="badge bg-danger">Cancelado</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ gasto.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                                    <td>
+                                        <a href="{% url 'gasto_detail' gasto.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No hay gastos registrados</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Gráfico de Balance de Cuentas
+    {% if cuentas %}
+    const balanceCtx = document.getElementById('balanceCuentasChart').getContext('2d');
+    new Chart(balanceCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for cuenta in cuentas %}'{{ cuenta.nombre }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                label: 'Balance ($)',
+                data: [{% for cuenta in cuentas %}{{ cuenta.balance }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: 'rgba(13, 110, 253, 0.5)',
+                borderColor: 'rgba(13, 110, 253, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    {% endif %}
+
+    // Gráfico de Gastos por Categoría
+    {% if gastos_por_categoria %}
+    const categoriaCtx = document.getElementById('gastosCategoriaChart').getContext('2d');
+    new Chart(categoriaCtx, {
+        type: 'pie',
+        data: {
+            labels: [{% for cat in gastos_por_categoria %}'{{ cat.nombre }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                data: [{% for cat in gastos_por_categoria %}{{ cat.monto_total|default:0 }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.7)',
+                    'rgba(54, 162, 235, 0.7)',
+                    'rgba(255, 206, 86, 0.7)',
+                    'rgba(75, 192, 192, 0.7)',
+                    'rgba(153, 102, 255, 0.7)',
+                    'rgba(255, 159, 64, 0.7)',
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right'
+                }
+            }
+        }
+    });
+    {% endif %}
+
+    // Gráfico de Gastos por Mes
+    {% if gastos_por_mes %}
+    const mesCtx = document.getElementById('gastosMesChart').getContext('2d');
+    new Chart(mesCtx, {
+        type: 'line',
+        data: {
+            labels: [{% for item in gastos_por_mes %}'{{ item.mes }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                label: 'Monto Total ($)',
+                data: [{% for item in gastos_por_mes %}{{ item.total }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                borderColor: 'rgba(13, 110, 253, 1)',
+                backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    {% endif %}
+</script>
+{% endblock %}
