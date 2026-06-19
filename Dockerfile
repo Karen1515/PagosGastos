@@ -36,5 +36,6 @@ EXPOSE 8000
 # Script de entrada
 ENTRYPOINT ["/app/entrypoint.sh"]
 
-# Comando por defecto
-CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+# Comando por defecto (producción): gunicorn en el puerto que asigne el host.
+# En local, docker-compose sobreescribe este comando con runserver.
+CMD gunicorn PagosGastos.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 2
