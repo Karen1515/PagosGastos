@@ -1,6 +1,27 @@
-# Sistema de Gestión de Gastos y Pagos
+# 💸 Sistema de Gestión de Gastos y Pagos
 
-Sistema web desarrollado en Django para gestionar gastos y pagos de una empresa, con flujo de aprobación, control de estados, gestión de cuentas bancarias y dashboard con visualizaciones.
+![Django](https://img.shields.io/badge/Django-6.0-092E20?logo=django&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
+![Deploy](https://img.shields.io/badge/Deploy-Render-46E3B7?logo=render&logoColor=white)
+
+Sistema web desarrollado en Django para gestionar gastos y pagos de una empresa, con flujo de aprobación, control de estados, gestión de cuentas bancarias y un dashboard con visualizaciones interactivas.
+
+## 🚀 Demo en vivo
+
+**👉 [pagosgastos.onrender.com](https://pagosgastos.onrender.com)**
+<!-- Reemplaza el enlace de arriba por la URL real que te asigne Render tras el despliegue. -->
+
+Puedes iniciar sesión con cualquiera de estos usuarios de prueba:
+
+| Usuario       | Contraseña     | Rol         |
+|---------------|----------------|-------------|
+| `admin`       | `admin123`     | Superusuario / Administrador |
+| `supervisor1` | `supervisor123`| Supervisor  |
+| `empleado1`   | `empleado123`  | Empleado    |
+
+> ℹ️ La demo está en el plan gratuito de Render: tras unos minutos de inactividad se "duerme", por lo que **la primera visita puede tardar ~30-50 segundos** en despertar. Los datos de ejemplo se recargan en cada despliegue.
 
 ## Características Principales
 
@@ -18,7 +39,10 @@ Sistema web desarrollado en Django para gestionar gastos y pagos de una empresa,
 - **Backend**: Django 6.0
 - **Frontend**: Bootstrap 5 + Chart.js
 - **Base de Datos**: SQLite
-- **Python**: 3.x
+- **Servidor de producción**: Gunicorn + WhiteNoise
+- **Contenedores**: Docker + Docker Compose
+- **Despliegue**: Render
+- **Python**: 3.13
 
 ## Instalación
 
@@ -52,11 +76,11 @@ La forma más rápida y sencilla de ejecutar el proyecto es usando Docker. Esta 
    - Creará las cuentas bancarias de prueba
    - Creará los usuarios de prueba
    - Recolectará los archivos estáticos
-   - Iniciará el servidor en http://localhost:8000
+   - Iniciará el servidor en http://localhost:8010
 
 3. **Acceder a la aplicación**
-   - Aplicación principal: http://localhost:8000/
-   - Panel de administración: http://localhost:8000/admin/
+   - Aplicación principal: http://localhost:8010/
+   - Panel de administración: http://localhost:8010/admin/
 
 4. **Detener el contenedor**
    ```bash
@@ -114,6 +138,17 @@ La forma más rápida y sencilla de ejecutar el proyecto es usando Docker. Esta 
    python manage.py createsuperuser
    ```
 
+### Opción 3: Despliegue en producción (Render)
+
+El proyecto incluye un blueprint `render.yaml` para desplegar la demo en vivo en [Render](https://render.com) con un par de clics:
+
+1. Sube el repositorio a GitHub (si aún no lo has hecho).
+2. En Render: **New → Blueprint** y conecta este repositorio.
+3. Render detecta `render.yaml` automáticamente; pulsa **Apply**.
+4. Render construye la imagen Docker, genera una `SECRET_KEY` segura, aplica migraciones, carga los datos de ejemplo y publica la app en una URL `https://<tu-app>.onrender.com`.
+
+La configuración de producción usa **Gunicorn** como servidor WSGI y **WhiteNoise** para servir los archivos estáticos. Los ajustes sensibles se controlan por variables de entorno (`SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`); el dominio público de Render se detecta automáticamente para `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS`.
+
 ## Usuarios de Prueba
 
 El sistema incluye los siguientes usuarios de prueba:
@@ -163,7 +198,7 @@ PagosGastos/
 
 ### Archivos de Docker
 
-- **Dockerfile**: Define la imagen del contenedor con Python 3.11, instala dependencias y configura el entorno
+- **Dockerfile**: Define la imagen del contenedor con Python 3.13, instala dependencias y configura el entorno
 - **docker-compose.yml**: Orquesta los servicios y configura volúmenes para persistencia de datos
 - **entrypoint.sh**: Script que se ejecuta al iniciar el contenedor, automatiza:
   - Aplicación de migraciones

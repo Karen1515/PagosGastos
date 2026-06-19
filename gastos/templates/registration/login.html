@@ -14,6 +14,40 @@
                         <p class="text-muted">Ingresa tus credenciales</p>
                     </div>
 
+                    <div class="alert alert-info border-0 mb-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-people-fill me-2"></i>
+                            <strong>Cuentas de prueba (demo)</strong>
+                        </div>
+                        <p class="small text-muted mb-2">Haz clic en una fila para autocompletar y luego inicia sesión.</p>
+                        <table class="table table-sm table-hover mb-0 small align-middle">
+                            <thead>
+                                <tr class="text-muted">
+                                    <th class="bg-transparent">Rol</th>
+                                    <th class="bg-transparent">Usuario</th>
+                                    <th class="bg-transparent">Contraseña</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="demo-cred" role="button" data-user="admin" data-pass="admin123">
+                                    <td class="bg-transparent">Administrador</td>
+                                    <td class="bg-transparent"><code>admin</code></td>
+                                    <td class="bg-transparent"><code>admin123</code></td>
+                                </tr>
+                                <tr class="demo-cred" role="button" data-user="supervisor1" data-pass="supervisor123">
+                                    <td class="bg-transparent">Supervisor</td>
+                                    <td class="bg-transparent"><code>supervisor1</code></td>
+                                    <td class="bg-transparent"><code>supervisor123</code></td>
+                                </tr>
+                                <tr class="demo-cred" role="button" data-user="empleado1" data-pass="empleado123">
+                                    <td class="bg-transparent">Empleado</td>
+                                    <td class="bg-transparent"><code>empleado1</code></td>
+                                    <td class="bg-transparent"><code>empleado123</code></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
                     <form method="post">
                         {% csrf_token %}
 
@@ -51,10 +85,20 @@
             <div class="text-center mt-3 text-muted">
                 <small>
                     <i class="bi bi-info-circle"></i>
-                    Usa el admin de Django para crear usuarios y asignarlos a grupos
+                    Proyecto de demostración. Los datos se reinician en cada despliegue.
                 </small>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+    document.querySelectorAll('.demo-cred').forEach(function (row) {
+        row.addEventListener('click', function () {
+            document.getElementById('id_username').value = row.dataset.user;
+            document.getElementById('id_password').value = row.dataset.pass;
+            document.getElementById('id_password').focus();
+        });
+    });
+</script>
 {% endblock %}
